@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditation Art Album</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Main artwork area */
+        .artwork-area {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .artwork-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .artwork-frame {
+            position: relative;
+            background: #2a1e0f;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 
+                0 0 0 15px #8b7355,
+                0 0 0 30px #6d5c45,
+                0 0 0 45px #4a3c2a,
+                0 20px 60px rgba(0,0,0,0.8),
+                inset 0 0 50px rgba(139, 115, 85, 0.3);
+            transition: all 0.5s ease;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .artwork-image {
+            position: relative;
+            object-fit: contain;
+            transition: all 0.3s ease;
+            transform-origin: center center;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+            border: 2px solid #5d4c35;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* Control panel */
+        .control-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: rgba(42, 42, 42, 0.95);
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid #444;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .control-panel.hidden {
+            transform: translateX(100%);
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #444;
+        }
+
+        .control-section h3 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .control-value {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            flex: 1;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        button.secondary {
+            background: #555;
+        }
+
+        button.secondary:hover {
+            background: #666;
+        }
+
+        /* Artwork info */
+        .artwork-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 400px;
+            transition: opacity 0.3s ease;
+        }
+
+        .artwork-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .artwork-description {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        /* Cast indicator - small green square */
+        .cast-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            background: #4CAF50;
+            border-radius: 2px;
+            display: none;
+            z-index: 1001;
+        }
+
+        .cast-indicator.active {
+            display: block;
+        }
+
+        /* Music controls */
+        .music-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 20px;
+            z-index: 1002;
+        }
+
+        .music-btn {
+            background: rgba(76, 175, 80, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            background: rgba(76, 175, 80, 1);
+            transform: scale(1.1);
+        }
+
+        .volume-slider {
+            width: 80px;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Music selection */
+        .music-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .music-option {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .music-option:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .music-option.active {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+        }
+
+        /* Audio status */
+        .audio-status {
+            position: absolute;
+            top: 40px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #4CAF50;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            display: none;
+            z-index: 1003;
+        }
+
+        .audio-status.visible {
+            display: block;
+        }
+
+        /* Audio debug */
+        .audio-debug {
+            background: rgba(255, 0, 0, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .control-panel {
+                width: 100%;
+                height: 50vh;
+                border-left: none;
+                border-top: 1px solid #444;
+            }
+            
+            .control-panel.hidden {
+                transform: translateY(100%);
+            }
+            
+            .artwork-frame {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="artwork-area" id="artworkArea">
+        <div class="artwork-container" id="artworkContainer">
+            <div class="artwork-frame" id="artworkFrame">
+                <img class="artwork-image" id="artworkImage" src="" alt="Meditation Art">
+            </div>
+        </div>
+        
+        <div class="artwork-info" id="artworkInfo">
+            <div class="artwork-title" id="artworkTitle">Artwork Title</div>
+            <div class="artwork-description" id="artworkDescription">Artwork Description</div>
+        </div>
+        
+        <div class="music-controls" id="musicControls">
+            <button class="music-btn" id="playPauseBtn">▶️</button>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="50">
+        </div>
+        
+        <div class="cast-indicator" id="castIndicator"></div>
+        <div class="audio-status" id="audioStatus">Audio: Ready</div>
+    </div>
+    
+    <div class="control-panel" id="controlPanel">
+        <div class="control-section">
+            <h3>Navigation</h3>
+            <div class="button-group">
+                <button id="prevBtn">← Previous</button>
+                <button id="nextBtn">Next →</button>
+            </div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Current Artwork</span>
+                    <span class="control-value" id="currentIndex">1 / 12</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>Image Settings</h3>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Brightness</span>
+                    <span class="control-value" id="brightnessValue">100%</span>
+                </div>
+                <input type="range" id="brightnessSlider" min="50" max="150" value="100">
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Contrast</span>
+                    <span class="control-value" id="contrastValue">100%</span>
+                </div>
+                <input type="range" id="contrastSlider" min="50" max="150" value="100">
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Saturation</span>
+                    <span class="control-value" id="saturationValue">100%</span>
+                </div>
+                <input type="range" id="saturationSlider" min="0" max="200" value="100">
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>Frame & Image Size</h3>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Frame Scale</span>
+                    <span class="control-value" id="frameScaleValue">100%</span>
+                </div>
+                <input type="range" id="frameScaleSlider" min="30" max="150" value="100">
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Image Width</span>
+                    <span class="control-value" id="imageWidthValue">100%</span>
+                </div>
+                <input type="range" id="imageWidthSlider" min="30" max="150" value="100">
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Image Height</span>
+                    <span class="control-value" id="imageHeightValue">100%</span>
+                </div>
+                <input type="range" id="imageHeightSlider" min="30" max="150" value="100">
+            </div>
+            
+            <div class="button-group">
+                <button id="resetSizeBtn" class="secondary">Reset Sizes</button>
+                <button id="fitToScreenBtn" class="secondary">Fit to Screen</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>Broadcast</h3>
+            <button id="castBtn">Start Broadcast</button>
+        </div>
+        
+        <div class="control-section">
+            <h3>Auto Play</h3>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Interval (sec)</span>
+                    <span class="control-value" id="intervalValue">30</span>
+                </div>
+                <input type="range" id="intervalSlider" min="5" max="120" value="30">
+            </div>
+            <div class="button-group">
+                <button id="startAutoBtn">Start</button>
+                <button id="stopAutoBtn" class="secondary">Stop</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h3>Music</h3>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Volume</span>
+                    <span class="control-value" id="volumeValue">50%</span>
+                </div>
+                <input type="range" id="musicVolumeSlider" min="0" max="100" value="50">
+            </div>
+            
+            <div class="music-selection" id="musicSelection">
+                <div class="music-option active" data-type="ambient">Ambient Pads</div>
+                <div class="music-option" data-type="nature">Nature Sounds</div>
+                <div class="music-option" data-type="bells">Tibetan Bells</div>
+                <div class="music-option" data-type="ocean">Ocean Waves</div>
+                <div class="music-option" data-type="forest">Forest Atmosphere</div>
+            </div>
+            
+            <div class="button-group">
+                <button id="musicToggleBtn">Play Music</button>
+                <button id="testAudioBtn" class="secondary">Test Audio</button>
+            </div>
+            <div class="audio-debug" id="audioDebug">
+                Audio Status: Ready<br>
+                Click "Test Audio" first to unlock audio
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Artworks data
+        const artworks = [
+            {
+                image: 'https://i.ibb.co/XZV69W6p/1.jpg',
+                title: 'Energy of Silence',
+                description: 'Meditative abstraction for deep relaxation'
+            },
+            {
+                image: 'https://i.ibb.co/MxQSz5Cr/2.jpg',
+                title: 'Gradient of Memory',
+                description: 'Smooth transitions for mind calming'
+            },
+            {
+                image: 'https://i.ibb.co/SXymrZPY/3.jpg',
+                title: 'Ultramarine Depth',
+                description: 'Immersion into deep peace state'
+            },
+            {
+                image: 'https://i.ibb.co/CKwcxk4X/4.jpg',
+                title: 'Golden Soot',
+                description: 'Warm tones for cozy atmosphere'
+            },
+            {
+                image: 'https://i.ibb.co/1fNh8yGh/5.jpg',
+                title: 'Warmth of Cold',
+                description: 'Balance of contrasts for state harmonization'
+            },
+            {
+                image: 'https://i.ibb.co/7J0478jj/6.jpg',
+                title: 'Rustic Spring',
+                description: 'Natural textures for connection with nature'
+            },
+            {
+                image: 'https://i.ibb.co/bgX4xnT8/7.jpg',
+                title: 'Inner Light',
+                description: 'Inner glow for chakra meditation'
+            },
+            {
+                image: 'https://i.ibb.co/NGZq9Yz/8.jpg',
+                title: 'Sands of Time',
+                description: 'Sand textures for mindfulness practices'
+            },
+            {
+                image: 'https://i.ibb.co/s4XSjJH/9.jpg',
+                title: 'Misty Morning',
+                description: 'Soft forms for visualization'
+            },
+            {
+                image: 'https://i.ibb.co/ZRN8ryJh/10.jpg',
+                title: 'Lava Flow',
+                description: 'Dynamic forms for energy and movement'
+            },
+            {
+                image: 'https://i.ibb.co/v4vwQBmY/11.jpg',
+                title: 'Metallic Whisper',
+                description: 'Metallic shades for focus'
+            },
+            {
+                image: 'https://i.ibb.co/gQM2SLr/12.jpg',
+                title: 'Celestial Flow',
+                description: 'Airy compositions for lightness of being'
+            }
+        ];
+
+        // DOM Elements
+        const artworkImage = document.getElementById('artworkImage');
+        const artworkFrame = document.getElementById('artworkFrame');
+        const artworkTitle = document.getElementById('artworkTitle');
+        const artworkDescription = document.getElementById('artworkDescription');
+        const artworkArea = document.getElementById('artworkArea');
+        const currentIndex = document.getElementById('currentIndex');
+        const castIndicator = document.getElementById('castIndicator');
+        const controlPanel = document.getElementById('controlPanel');
+        const audioStatus = document.getElementById('audioStatus');
+        const audioDebug = document.getElementById('audioDebug');
+        const musicSelection = document.getElementById('musicSelection');
+        
+        // Buttons
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const castBtn = document.getElementById('castBtn');
+        const startAutoBtn = document.getElementById('startAutoBtn');
+        const stopAutoBtn = document.getElementById('stopAutoBtn');
+        const resetSizeBtn = document.getElementById('resetSizeBtn');
+        const fitToScreenBtn = document.getElementById('fitToScreenBtn');
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const testAudioBtn = document.getElementById('testAudioBtn');
+        
+        // Sliders
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const contrastSlider = document.getElementById('contrastSlider');
+        const saturationSlider = document.getElementById('saturationSlider');
+        const frameScaleSlider = document.getElementById('frameScaleSlider');
+        const imageWidthSlider = document.getElementById('imageWidthSlider');
+        const imageHeightSlider = document.getElementById('imageHeightSlider');
+        const intervalSlider = document.getElementById('intervalSlider');
+        const musicVolumeSlider = document.getElementById('musicVolumeSlider');
+        const volumeSlider = document.getElementById('volumeSlider');
+        
+        // Slider values
+        const brightnessValue = document.getElementById('brightnessValue');
+        const contrastValue = document.getElementById('contrastValue');
+        const saturationValue = document.getElementById('saturationValue');
+        const frameScaleValue = document.getElementById('frameScaleValue');
+        const imageWidthValue = document.getElementById('imageWidthValue');
+        const imageHeightValue = document.getElementById('imageHeightValue');
+        const intervalValue = document.getElementById('intervalValue');
+        const volumeValue = document.getElementById('volumeValue');
+
+        // State variables
+        let currentArtworkIndex = 0;
+        let isCasting = false;
+        let autoPlayInterval = null;
+        let currentFrameScale = 100;
+        let currentImageWidth = 100;
+        let currentImageHeight = 100;
+        let isMusicPlaying = false;
+        let audioContext = null;
+        let audioSource = null;
+        let gainNode = null;
+        let currentMusicType = 'ambient';
+
+        // Initialization
+        function init() {
+            loadArtwork(currentArtworkIndex);
+            setupEventListeners();
+            updateSliderValues();
+            initializeAudio();
+            setupMusicSelection();
+        }
+
+        // Initialize Web Audio API
+        function initializeAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioContext.createGain();
+                gainNode.connect(audioContext.destination);
+                gainNode.gain.value = 0.5;
+                
+                showAudioStatus('Audio system initialized');
+                audioDebug.innerHTML = 'Audio: Web Audio API ready<br>Click "Test Audio" to unlock';
+            } catch (e) {
+                showAudioStatus('Audio initialization failed');
+                audioDebug.innerHTML = `Audio Error: ${e.message}<br>Web Audio API not supported`;
+            }
+        }
+
+        // Setup music selection
+        function setupMusicSelection() {
+            const options = musicSelection.querySelectorAll('.music-option');
+            options.forEach(option => {
+                option.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent showing control panel
+                    options.forEach(opt => opt.classList.remove('active'));
+                    option.classList.add('active');
+                    currentMusicType = option.dataset.type;
+                    
+                    if (isMusicPlaying) {
+                        stopMeditationMusic();
+                        startMeditationMusic();
+                        showAudioStatus(`Music: ${getMusicName(currentMusicType)}`);
+                    }
+                });
+            });
+        }
+
+        // Get music name for display
+        function getMusicName(type) {
+            const names = {
+                'ambient': 'Ambient Pads',
+                'nature': 'Nature Sounds', 
+                'bells': 'Tibetan Bells',
+                'ocean': 'Ocean Waves',
+                'forest': 'Forest Atmosphere'
+            };
+            return names[type] || 'Unknown';
+        }
+
+        // Load artwork
+        function loadArtwork(index) {
+            const artwork = artworks[index];
+            
+            artworkImage.src = artwork.image;
+            artworkTitle.textContent = artwork.title;
+            artworkDescription.textContent = artwork.description;
+            currentIndex.textContent = `${index + 1} / ${artworks.length}`;
+            
+            // Reset size when loading new artwork
+            resetImageSize();
+            
+            // Add appearance animation
+            artworkImage.classList.remove('fade-in');
+            setTimeout(() => {
+                artworkImage.classList.add('fade-in');
+            }, 50);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            prevBtn.addEventListener('click', showPreviousArtwork);
+            nextBtn.addEventListener('click', showNextArtwork);
+            
+            // Image sliders
+            brightnessSlider.addEventListener('input', updateImageFilters);
+            contrastSlider.addEventListener('input', updateImageFilters);
+            saturationSlider.addEventListener('input', updateImageFilters);
+            
+            // Size sliders - scales frame and image independently
+            frameScaleSlider.addEventListener('input', updateFrameScale);
+            imageWidthSlider.addEventListener('input', updateImageWidth);
+            imageHeightSlider.addEventListener('input', updateImageHeight);
+            resetSizeBtn.addEventListener('click', resetImageSize);
+            fitToScreenBtn.addEventListener('click', fitToScreen);
+            
+            // Auto play
+            intervalSlider.addEventListener('input', updateIntervalValue);
+            startAutoBtn.addEventListener('click', startAutoPlay);
+            stopAutoBtn.addEventListener('click', stopAutoPlay);
+            
+            // Broadcast
+            castBtn.addEventListener('click', startCasting);
+            artworkArea.addEventListener('click', handleArtworkClick);
+            
+            // Music controls - prevent showing control panel
+            musicToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMusic();
+            });
+            playPauseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMusicPlayback();
+            });
+            musicVolumeSlider.addEventListener('input', (e) => {
+                e.stopPropagation();
+                updateMusicVolume();
+            });
+            volumeSlider.addEventListener('input', (e) => {
+                e.stopPropagation();
+                updateVolume();
+            });
+            testAudioBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                testAudio();
+            });
+            
+            // Hotkeys
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        // Show audio status
+        function showAudioStatus(message) {
+            audioStatus.textContent = message;
+            audioStatus.classList.add('visible');
+            setTimeout(() => {
+                audioStatus.classList.remove('visible');
+            }, 3000);
+        }
+
+        // Test audio with Web Audio API
+        function testAudio() {
+            if (!audioContext) {
+                showAudioStatus('Audio not initialized');
+                return;
+            }
+
+            showAudioStatus('Testing audio...');
+            
+            const oscillator = audioContext.createOscillator();
+            const testGain = audioContext.createGain();
+            
+            oscillator.connect(testGain);
+            testGain.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 440;
+            testGain.gain.value = 0.1;
+            
+            if (audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    oscillator.start();
+                    setTimeout(() => {
+                        oscillator.stop();
+                        showAudioStatus('Audio test complete');
+                        audioDebug.innerHTML = 'Audio: Test successful!';
+                    }, 500);
+                });
+            } else {
+                oscillator.start();
+                setTimeout(() => {
+                    oscillator.stop();
+                    showAudioStatus('Audio test complete');
+                    audioDebug.innerHTML = 'Audio: Test successful!';
+                }, 500);
+            }
+        }
+
+        // Generate different types of meditation music
+        function generateMeditationMusic() {
+            if (!audioContext || !gainNode) return null;
+
+            try {
+                let oscillators = [];
+                
+                switch(currentMusicType) {
+                    case 'ambient':
+                        oscillators = generateAmbientPads();
+                        break;
+                    case 'nature':
+                        oscillators = generateNatureSounds();
+                        break;
+                    case 'bells':
+                        oscillators = generateTibetanBells();
+                        break;
+                    case 'ocean':
+                        oscillators = generateOceanWaves();
+                        break;
+                    case 'forest':
+                        oscillators = generateForestAtmosphere();
+                        break;
+                }
+                
+                return oscillators;
+            } catch (e) {
+                console.error('Error generating music:', e);
+                return null;
+            }
+        }
+
+        // Ambient Pads
+        function generateAmbientPads() {
+            const oscillators = [];
+            const frequencies = [110, 164.81, 220, 329.63];
+            
+            frequencies.forEach(freq => {
+                const oscillator = audioContext.createOscillator();
+                const oscGain = audioContext.createGain();
+                
+                oscillator.connect(oscGain);
+                oscGain.connect(gainNode);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = freq;
+                oscGain.gain.value = 0.03;
+                
+                const lfo = audioContext.createOscillator();
+                const lfoGain = audioContext.createGain();
+                
+                lfo.connect(lfoGain);
+                lfoGain.connect(oscillator.frequency);
+                
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.05 + Math.random() * 0.1;
+                lfoGain.gain.value = 0.3 + Math.random() * 0.7;
+                
+                oscillators.push({ oscillator, oscGain, lfo });
+            });
+
+            return oscillators;
+        }
+
+        // Nature Sounds (bird-like tones)
+        function generateNatureSounds() {
+            const oscillators = [];
+            
+            for (let i = 0; i < 4; i++) {
+                const oscillator = audioContext.createOscillator();
+                const oscGain = audioContext.createGain();
+                
+                oscillator.connect(oscGain);
+                oscGain.connect(gainNode);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 800 + Math.random() * 800;
+                oscGain.gain.value = 0.02;
+                
+                // Random bird-like chirps
+                const chirpInterval = setInterval(() => {
+                    if (oscillator) {
+                        oscGain.gain.setValueAtTime(0.05, audioContext.currentTime);
+                        oscGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3 + Math.random());
+                    }
+                }, 2000 + Math.random() * 3000);
+                
+                oscillators.push({ oscillator, oscGain, chirpInterval });
+            }
+
+            return oscillators;
+        }
+
+        // Tibetan Bells
+        function generateTibetanBells() {
+            const oscillators = [];
+            
+            for (let i = 0; i < 3; i++) {
+                const oscillator = audioContext.createOscillator();
+                const oscGain = audioContext.createGain();
+                
+                oscillator.connect(oscGain);
+                oscGain.connect(gainNode);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 300 + i * 200;
+                oscGain.gain.value = 0.01;
+                
+                // Bell-like decay
+                const bellInterval = setInterval(() => {
+                    if (oscillator) {
+                        oscGain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        oscGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 4);
+                    }
+                }, 5000 + Math.random() * 5000);
+                
+                oscillators.push({ oscillator, oscGain, bellInterval });
+            }
+
+            return oscillators;
+        }
+
+        // Ocean Waves
+        function generateOceanWaves() {
+            const oscillators = [];
+            
+            // Brown noise for ocean
+            const bufferSize = 4096;
+            const brownNoise = audioContext.createScriptProcessor(bufferSize, 1, 1);
+            let lastOut = 0.0;
+            
+            brownNoise.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 0.1; // Volume
+                }
+            };
+            
+            brownNoise.connect(gainNode);
+            oscillators.push({ processor: brownNoise });
+            
+            // Wave crashes
+            const waveInterval = setInterval(() => {
+                const oscillator = audioContext.createOscillator();
+                const oscGain = audioContext.createGain();
+                
+                oscillator.connect(oscGain);
+                oscGain.connect(gainNode);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 80 + Math.random() * 40;
+                oscGain.gain.value = 0.05;
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 2);
+                
+                oscGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 2);
+            }, 8000 + Math.random() * 4000);
+            
+            oscillators.push({ waveInterval });
+
+            return oscillators;
+        }
+
+        // Forest Atmosphere
+        function generateForestAtmosphere() {
+            const oscillators = [];
+            
+            // Wind-like noise
+            const bufferSize = 4096;
+            const windNoise = audioContext.createScriptProcessor(bufferSize, 1, 1);
+            
+            windNoise.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * 0.02;
+                }
+            };
+            
+            windNoise.connect(gainNode);
+            oscillators.push({ processor: windNoise });
+
+            return oscillators;
+        }
+
+        // Start meditation music
+        function startMeditationMusic() {
+            if (!audioContext) {
+                showAudioStatus('Audio not available');
+                return;
+            }
+
+            if (audioSource) {
+                return;
+            }
+
+            if (audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    audioSource = generateMeditationMusic();
+                    if (audioSource) {
+                        audioSource.forEach(source => {
+                            if (source.oscillator) source.oscillator.start();
+                            if (source.lfo) source.lfo.start();
+                            if (source.processor) ; // ScriptProcessor starts automatically
+                        });
+                        isMusicPlaying = true;
+                        showAudioStatus(`Music: ${getMusicName(currentMusicType)}`);
+                    }
+                });
+            } else {
+                audioSource = generateMeditationMusic();
+                if (audioSource) {
+                    audioSource.forEach(source => {
+                        if (source.oscillator) source.oscillator.start();
+                        if (source.lfo) source.lfo.start();
+                        if (source.processor) ; // ScriptProcessor starts automatically
+                    });
+                    isMusicPlaying = true;
+                    showAudioStatus(`Music: ${getMusicName(currentMusicType)}`);
+                }
+            }
+        }
+
+        // Stop meditation music
+        function stopMeditationMusic() {
+            if (audioSource) {
+                audioSource.forEach(source => {
+                    if (source.oscillator) {
+                        try { source.oscillator.stop(); } catch(e) {}
+                    }
+                    if (source.lfo) {
+                        try { source.lfo.stop(); } catch(e) {}
+                    }
+                    if (source.processor) {
+                        try { source.processor.disconnect(); } catch(e) {}
+                    }
+                    if (source.chirpInterval) {
+                        clearInterval(source.chirpInterval);
+                    }
+                    if (source.bellInterval) {
+                        clearInterval(source.bellInterval);
+                    }
+                    if (source.waveInterval) {
+                        clearInterval(source.waveInterval);
+                    }
+                });
+                audioSource = null;
+                isMusicPlaying = false;
+                showAudioStatus('Music stopped');
+            }
+        }
+
+        // Update frame scale
+        function updateFrameScale() {
+            currentFrameScale = parseInt(frameScaleSlider.value);
+            applyFrameScale();
+            updateSliderValues();
+        }
+
+        // Update image width
+        function updateImageWidth() {
+            currentImageWidth = parseInt(imageWidthSlider.value);
+            applyImageSize();
+            updateSliderValues();
+        }
+
+        // Update image height
+        function updateImageHeight() {
+            currentImageHeight = parseInt(imageHeightSlider.value);
+            applyImageSize();
+            updateSliderValues();
+        }
+
+        // Apply frame scale
+        function applyFrameScale() {
+            const scale = currentFrameScale / 100;
+            artworkFrame.style.transform = `scale(${scale})`;
+        }
+
+        // Apply image size (width and height independently)
+        function applyImageSize() {
+            const width = currentImageWidth / 100;
+            const height = currentImageHeight / 100;
+            artworkImage.style.transform = `scale(${width}, ${height})`;
+        }
+
+        // Fit to screen
+        function fitToScreen() {
+            currentFrameScale = 100;
+            currentImageWidth = 100;
+            currentImageHeight = 100;
+            frameScaleSlider.value = currentFrameScale;
+            imageWidthSlider.value = currentImageWidth;
+            imageHeightSlider.value = currentImageHeight;
+            applyFrameScale();
+            applyImageSize();
+            updateSliderValues();
+        }
+
+        // Reset image size
+        function resetImageSize() {
+            currentFrameScale = 100;
+            currentImageWidth = 100;
+            currentImageHeight = 100;
+            frameScaleSlider.value = currentFrameScale;
+            imageWidthSlider.value = currentImageWidth;
+            imageHeightSlider.value = currentImageHeight;
+            applyFrameScale();
+            applyImageSize();
+            updateSliderValues();
+        }
+
+        // Update slider values
+        function updateSliderValues() {
+            brightnessValue.textContent = `${brightnessSlider.value}%`;
+            contrastValue.textContent = `${contrastSlider.value}%`;
+            saturationValue.textContent = `${saturationSlider.value}%`;
+            frameScaleValue.textContent = `${currentFrameScale}%`;
+            imageWidthValue.textContent = `${currentImageWidth}%`;
+            imageHeightValue.textContent = `${currentImageHeight}%`;
+            intervalValue.textContent = `${intervalSlider.value}`;
+            volumeValue.textContent = `${musicVolumeSlider.value}%`;
+        }
+
+        // Update interval value
+        function updateIntervalValue() {
+            intervalValue.textContent = intervalSlider.value;
+            if (autoPlayInterval) {
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        }
+
+        // Start auto play
+        function startAutoPlay() {
+            const interval = parseInt(intervalSlider.value) * 1000;
+            autoPlayInterval = setInterval(showNextArtwork, interval);
+            startAutoBtn.style.display = 'none';
+            stopAutoBtn.style.display = 'block';
+        }
+
+        // Stop auto play
+        function stopAutoPlay() {
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = null;
+            startAutoBtn.style.display = 'block';
+            stopAutoBtn.style.display = 'none';
+        }
+
+        // Show previous artwork
+        function showPreviousArtwork() {
+            currentArtworkIndex = (currentArtworkIndex - 1 + artworks.length) % artworks.length;
+            loadArtwork(currentArtworkIndex);
+        }
+
+        // Show next artwork
+        function showNextArtwork() {
+            currentArtworkIndex = (currentArtworkIndex + 1) % artworks.length;
+            loadArtwork(currentArtworkIndex);
+        }
+
+        // Update image filters
+        function updateImageFilters() {
+            const brightness = brightnessSlider.value;
+            const contrast = contrastSlider.value;
+            const saturation = saturationSlider.value;
+            
+            artworkImage.style.filter = `
+                brightness(${brightness}%) 
+                contrast(${contrast}%) 
+                saturate(${saturation}%)
+            `;
+            
+            updateSliderValues();
+        }
+
+        // Start casting
+        function startCasting() {
+            isCasting = true;
+            
+            controlPanel.classList.add('hidden');
+            castIndicator.classList.add('active');
+            
+            if (!isMusicPlaying) {
+                startMeditationMusic();
+            }
+        }
+
+        // Handle artwork click for stopping broadcast
+        function handleArtworkClick(event) {
+            // Don't stop broadcast if clicking music controls
+            if (event.target.closest('.music-controls')) {
+                return;
+            }
+            
+            if (isCasting) {
+                isCasting = false;
+                controlPanel.classList.remove('hidden');
+                castIndicator.classList.remove('active');
+            }
+        }
+
+        // Toggle music
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                stopMeditationMusic();
+                musicToggleBtn.textContent = 'Play Music';
+                playPauseBtn.textContent = '▶️';
+            } else {
+                startMeditationMusic();
+                musicToggleBtn.textContent = 'Pause Music';
+                playPauseBtn.textContent = '⏸️';
+            }
+        }
+
+        // Toggle music playback
+        function toggleMusicPlayback() {
+            toggleMusic();
+        }
+
+        // Update music volume
+        function updateMusicVolume() {
+            if (gainNode) {
+                const volume = musicVolumeSlider.value / 100;
+                gainNode.gain.value = volume;
+                updateSliderValues();
+                showAudioStatus(`Volume: ${musicVolumeSlider.value}%`);
+            }
+        }
+
+        // Update volume from main controls
+        function updateVolume() {
+            if (gainNode) {
+                const volume = volumeSlider.value / 100;
+                gainNode.gain.value = volume;
+                musicVolumeSlider.value = volumeSlider.value;
+                updateSliderValues();
+                showAudioStatus(`Volume: ${volumeSlider.value}%`);
+            }
+        }
+
+        // Handle hotkeys
+        function handleKeyPress(event) {
+            if (isCasting) {
+                switch(event.key) {
+                    case 'ArrowLeft':
+                        showPreviousArtwork();
+                        break;
+                    case 'ArrowRight':
+                        showNextArtwork();
+                        break;
+                    case 'Escape':
+                        isCasting = false;
+                        controlPanel.classList.remove('hidden');
+                        castIndicator.classList.remove('active');
+                        break;
+                    case ' ':
+                        event.preventDefault();
+                        toggleMusicPlayback();
+                        break;
+                }
+            } else {
+                switch(event.key) {
+                    case 'ArrowLeft':
+                        showPreviousArtwork();
+                        break;
+                    case 'ArrowRight':
+                        showNextArtwork();
+                        break;
+                    case ' ':
+                        event.preventDefault();
+                        if (autoPlayInterval) {
+                            stopAutoPlay();
+                        } else {
+                            startAutoPlay();
+                        }
+                        break;
+                    case 'm':
+                        toggleMusic();
+                        break;
+                    case 't':
+                        testAudio();
+                        break;
+                }
+            }
+        }
+
+        // Start application
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
